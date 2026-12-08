@@ -1,56 +1,80 @@
 ---
 name: agentpeeps
-description: Set up, start, stop or check Agent Peeps, the floating stickers that show what Claude Code, Codex, Copilot and Antigravity agents are doing. Use when the user says "set up agentpeeps", "start/stop agentpeeps", "stickers on/off", "pause the stickers", "is agentpeeps running" or "remove agentpeeps".
+description: Set up, start, stop, customize, or check Agent Peeps — the free, local floating sticker overlay, CLI/terminal viewer (agentpeeps npm package), and VS Code/Cursor/Windsurf/Antigravity extension (agentpeepsx.agentpeeps) showing what AI coding agents and subagents are doing live. Use when the user says "set up agentpeeps", "start/stop agentpeeps", "stickers on/off", "pause the stickers", "change agent sticker", "install agentpeeps vscode extension", "is agentpeeps running", or "remove agentpeeps".
 ---
 
 # Agent Peeps
 
-Agent Peeps puts a small live sticker on screen for every AI coding agent session. It works through the agents' own hooks and runs locally; nothing leaves the machine. Needs Node 18+.
+Agent Peeps puts a small live sticker on screen for every AI coding agent session (Claude Code, Codex, GitHub Copilot, and Antigravity) and smaller stickers for their subagents. Everything runs 100% locally via the agents' own hooks writing to `~/.agent-presence/events.jsonl` — no account, no server, no telemetry.
 
-Setup is **one time**. After it, the stickers start by themselves whenever the user starts working (a new agent session, or a prompt in one that's already open). Never re-run `init` to "start" it.
+It consists of two free, MIT-licensed parts that share `~/.agent-presence/`:
+1. **npm package (`agentpeeps`)**: Hook installer, Electron floating sticker overlay + Control Room UI, sticker packs, and live terminal viewer (`watch` / `show`). Needs Node.js 18+.
+2. **IDE extension (`agentpeepsx.agentpeeps`)**: Shows live Explorer file badges (`🅒`, `🅧`, `🅟`, `🅐`, `🅔`) and an **Agents** sidebar view inside VS Code, Cursor, Windsurf, and Antigravity.
 
-## Set it up (only if it isn't already)
+Setup is **one time**. After `init`, the floating stickers start automatically whenever the user opens a session or sends a prompt. Never re-run `init` just to "start" the overlay.
 
-1. **Check first.** It's already set up if `~/.claude/settings.json` or `~/.codex/hooks.json` contains `agentpeeps ... emit`. If so, skip to step 4.
-2. **Install the hooks:**
-   ```
+## 1. Set up the npm package & hooks (only if not already set up)
+
+1. **Check first.** It's already set up if `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.copilot/hooks/agent-presence.json`, or `~/.gemini/config/hooks.json` (`"agent-presence"` key) already invokes `agentpeeps ... emit`. If so, skip to step 3.
+2. **Install hooks and the permanent local copy:**
+   ```bash
    npx -y agentpeeps init
    ```
-   It finds every supported agent (Claude Code, Codex, Copilot, Antigravity), backs up their settings, adds its hooks, and installs a permanent copy to `~/.agent-presence/app` so the hooks keep working after npx clears its cache. To set up only some agents: `npx -y agentpeeps init claude codex`.
-3. **Make sure the stickers are running.** `init` starts them and downloads Electron once, which takes a minute. If they aren't running afterwards, run `overlay` (see "Running the CLI" below).
-4. **Make sure this skill is saved** so the user can later say "stop agentpeeps" to you. `init` saves it for Claude Code (`~/.claude/skills/agentpeeps/SKILL.md`) and Codex (`~/.agents/skills/agentpeeps/SKILL.md`). If it's missing for the agent you are, write this whole file there, unchanged.
-5. **Tell the user** in two or three lines: which agents got hooks, that the stickers are running, and the things they still have to do themselves:
-   - **Codex:** open `/hooks` in Codex once and trust the Agent Peeps hooks. Codex won't run new hooks until they do.
-   - **Copilot / Antigravity:** restart them so they load the hooks.
-   - From now on they can say "stop agentpeeps" or "start agentpeeps" to you.
+   - Automatically detects installed agents (Claude Code, Codex, Copilot, Antigravity), backs up modified files as `*.bak-agent-presence`, writes non-blocking hooks, and installs a permanent copy in `~/.agent-presence/app` so hooks keep working after `npx` clears its cache.
+   - To target specific agents only: `npx -y agentpeeps init claude codex`
+   - Prefer a global install? Run `npm i -g agentpeeps` then `agentpeeps init`.
+3. **Make sure the floating stickers are running.** `init` starts the overlay and downloads Electron once (can take a minute on first run). If it isn't running afterward, run `overlay` (see "Running the CLI" below).
+4. **Save this skill for future sessions** (if missing for your agent): `init` installs this file to `~/.claude/skills/agentpeeps/SKILL.md` (Claude Code) and `~/.agents/skills/agentpeeps/SKILL.md` (Codex). If missing for the active agent, save this file there.
+5. **Offer / set up the VS Code / IDE extension** (optional, if the user uses VS Code, Cursor, Windsurf, or Antigravity): see Section 2 below.
+6. **Tell the user** in two or three concise lines: which agents got hooks, that the stickers (and/or extension) are ready, and any manual step still required:
+   - **Codex:** open `/hooks` in Codex once and trust the Agent Peeps hooks.
+   - **Copilot / Antigravity:** restart them so they load the new hook files.
+   - From now on they can say "stop agentpeeps", "start agentpeeps", or "change Claude's sticker" directly in chat.
 
-## Running the CLI
+## 2. Set up the VS Code / Cursor / Windsurf / Antigravity extension
 
-Use the first one that works:
+The extension (`agentpeepsx.agentpeeps`) reads the same `~/.agent-presence/events.jsonl` log written by the hooks (and `~/.agent-presence/config.json` for custom stickers/names), so `agentpeeps init` must be run for events to appear.
 
-1. `agentpeeps <command>` if it's on PATH (from `npm i -g agentpeeps`)
+- **VS Code (CLI):** `code --install-extension agentpeepsx.agentpeeps`
+- **Cursor (CLI):** `cursor --install-extension agentpeepsx.agentpeeps`
+- **Windsurf / Antigravity / UI:** Open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`), search **Agent Peeps** (`agentpeepsx.agentpeeps`, published on VS Code Marketplace and Open VSX), and click Install.
+- **What it adds:** Colored Explorer file badges per agent/subagent and an **Agents** tree view in the Explorer sidebar showing active agents, subagents, and recently touched files.
+- **Settings** (in editor `settings.json`):
+  - `agentPresence.badges`: map of badge strings (1–2 chars or emoji), e.g. `{"claude": "🅒", "codex": "🅧", "Explore": "🔍"}`
+  - `agentPresence.recentSeconds`: seconds a file badge stays after an agent stops touching it (default `90`)
+
+For theme color IDs and details, see `references/vscode-extension.md`.
+
+## 3. Running the CLI (`agentpeeps` npm package)
+
+Use the first form that works on the user's machine:
+1. `agentpeeps <command>` (if installed globally via `npm i -g agentpeeps`)
 2. `node "$HOME/.agent-presence/app/node_modules/agentpeeps/cli.js" <command>`
-   (PowerShell: `node "$env:USERPROFILE\.agent-presence\app\node_modules\agentpeeps\cli.js" <command>`)
+   - PowerShell: `node "$env:USERPROFILE\.agent-presence\app\node_modules\agentpeeps\cli.js" <command>`
 3. `npx -y agentpeeps <command>`
 
-## Day to day
+## 4. Day-to-day commands
 
-| The user wants | Do |
+| User wants | Action |
 |---|---|
-| Start / show the stickers | `overlay` |
-| Stop for now (they come back on the next new session) | `overlay --quit` |
-| Stop until I turn it back on | set `"autostart": false` in `~/.agent-presence/config.json`, then `overlay --quit` |
-| Turn automatic start back on | set `"autostart": true`, then `overlay` |
-| Is it running? | read the PID in `~/.agent-presence/overlay.pid` and check that the process is alive. Don't run `overlay` just to check, because that starts it. |
-| Change stickers, size or names | `control` opens the control room (point and click, no config editing). Or use `packs` to list packs and `set <target> <pack>`, e.g. `set claude capybaras`, `set helpers robots`, `set model:opus cats`. |
-| Watch in the terminal | `watch` |
-| Remove completely | `uninstall` (removes the hooks and this skill; old settings were backed up as `*.bak-agent-presence`). |
+| Start / show floating stickers | `overlay` |
+| Stop for now (restarts on next new session) | `overlay --quit` |
+| Stop until turned back on | Set `"autostart": false` in `~/.agent-presence/config.json`, then `overlay --quit` |
+| Turn automatic start back on | Set `"autostart": true` in `~/.agent-presence/config.json`, then `overlay` |
+| Check if overlay is running | Read PID in `~/.agent-presence/overlay.pid` and verify the process is alive. Never run `overlay` just to check, because that starts it. |
+| Open Control Room UI (no token cost) | `control` (or `control claude` / `control helpers` — or press `Ctrl+Alt+Shift+C` / click tray icon) |
+| List or assign sticker packs | `packs` to list packs; `set <target> <pack\|image\|default>` (e.g. `set claude capybaras`, `set helpers robots`, `set model:opus cats`) |
+| Preview terminal pixel stickers | `show [pack\|agent\|all] [--once]` |
+| Live terminal dashboard | `watch` |
+| Remove hooks and skill completely | `uninstall` (restores or keeps original hooks; backups saved as `*.bak-agent-presence`) |
 
-## Rules
+For the full CLI reference, all 15+ bundled free sticker packs, `config.json` keys, global keyboard shortcuts, and `events.jsonl` schema, see `references/npm-cli-and-config.md`.
 
-- Edit `~/.agent-presence/config.json` by parsing and rewriting the JSON. Keep every existing key. Edits apply live, with no restart.
-- Sticker image paths in the config must point inside `~/.agent-presence/` (the `app` copy or `stickers/`), never into an `_npx` cache folder, which npx deletes.
-- Don't edit the agents' hook settings by hand. Use `init` and `uninstall`.
-- After an action, report it in one line (started / stopped / already running / set up).
+## 5. Rules
+
+- Edit `~/.agent-presence/config.json` by parsing existing JSON, merging changes, and rewriting it cleanly; keep all existing keys. Overlay and VS Code apply edits live without restarting.
+- Sticker image paths in `config.json` must point inside `~/.agent-presence/` (e.g. `stickers/` or `app`) or a permanent user folder — never inside a temporary `_npx` cache path.
+- Never edit agent hook files (`~/.claude/settings.json`, `~/.codex/hooks.json`, etc.) by hand; always use `agentpeeps init` and `agentpeeps uninstall`.
+- After performing an action, report the outcome in one clear line (started / stopped / already running / set up / updated).
 
 Docs: https://www.agentpeeps.space/docs.html · Source: https://github.com/watermelon588/agentpeeps

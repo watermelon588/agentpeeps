@@ -140,6 +140,15 @@
   .stats b { font-weight: 600; color: var(--ink); }
   .stats .ph-star { color: #e8b339; }
   @keyframes fade-in { from { opacity: 0; } }
+  .agensi-badge { display: flex; justify-content: center; margin-top: 12px; }
+  .agensi-badge a { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; font-weight: 500; color: var(--muted); transition: border-color .2s, color .2s; }
+  .agensi-badge a:hover { border-color: color-mix(in srgb, #4542f2 40%, var(--line)); color: var(--ink); }
+  [data-theme=dark] .agensi-badge a:hover { border-color: color-mix(in srgb, #8d8bff 45%, var(--line)); }
+  .agensi-badge svg { width: 20px; height: 9px; flex: none; color: #4542f2; }
+  [data-theme=dark] .agensi-badge svg { color: #8d8bff; }
+  .agensi-badge b { font-weight: 600; color: var(--ink); }
+  .agensi-badge i { font-size: 12px; transition: translate .3s var(--ease-out-expo); }
+  .agensi-badge a:hover i { translate: 2px -2px; }
 
   .pill { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; font-weight: 500; color: var(--muted); }
   .pill .discs { display: flex; }
