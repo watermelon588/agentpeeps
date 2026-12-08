@@ -252,7 +252,7 @@ function install(remove) {
     if (!dir) continue;
     if (remove) { fs.rmSync(dir, { recursive: true, force: true }); continue; }
     fs.mkdirSync(dir, { recursive: true });
-    fs.copyFileSync(path.join(__dirname, 'skills', 'agentpeeps', 'SKILL.md'), path.join(dir, 'SKILL.md'));
+    fs.cpSync(path.join(__dirname, 'skills', 'agentpeeps'), dir, { recursive: true });
   }
   const names = targets.map(t => t[2]);
   console.log((remove ? 'Removed hooks from: ' : 'Installed hooks for: ') + names.join(', '));
